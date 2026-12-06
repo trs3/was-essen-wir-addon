@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from . import db, planner, calendar_feed
+from . import db, planner, calendar_feed, guests
 
 CATEGORIES = ['Nudelgerichte','Reisgerichte','Kartoffelgerichte','Gemüsegerichte','Fleischgerichte','Fischgerichte','Suppen und Eintöpfe','Süßspeisen','Pizza und Ofengerichte','Brotzeit und kalte Küche','Sonstiges']
 RULES = json.loads(Path(os.getenv('RULES_PATH', str(Path(__file__).with_name('rules.json')))).read_text())
@@ -35,6 +35,7 @@ async def lifespan(app):
         logging.getLogger('uvicorn.access').removeFilter(access_filter)
 
 app = FastAPI(title='Was essen wir?', lifespan=lifespan)
+app.include_router(guests.router)
 
 
 class CalendarAccessFilter(logging.Filter):
@@ -293,7 +294,7 @@ def state():
         if not c.execute('SELECT 1 FROM plans WHERE day=?',(day,)).fetchone() and not c.execute('SELECT 1 FROM history WHERE day=?',(day,)).fetchone():
             if not suggest(c,day) and date.fromisoformat(day).weekday() in quick_weekdays(c):
                 suggestion_notice = suggestion_failure(c,day)
-        return {'today':day,'dishes':dishes(c),'plans':rows(c,'plans'),'history':rows(c,'history'),'categories':CATEGORIES,'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':planner.DEFAULTS | json.loads(setting(c,'weights','{}')),'revision':int(setting(c,'revision','0'))+int(c.total_changes>0),'suggestion_notice':suggestion_notice}
+        return {'today':day,'dishes':dishes(c),'plans':rows(c,'plans'),'history':rows(c,'history'),'categories':CATEGORIES,'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':planner.DEFAULTS | json.loads(setting(c,'weights','{}')),'revision':int(setting(c,'revision','0'))+int(c.total_changes>0),'suggestion_notice':suggestion_notice,'guests_enabled':guests.enabled(c)}
 
 
 @app.get('/api/classify')
@@ -518,6 +519,7 @@ def delete_shopping(key:str,version:int):
     return {'ok':True}
 
 class Settings(BaseModel):
+    guests_enabled:bool=False
     timezone:str
     weights:dict[str,float]
     revision:int
@@ -531,18 +533,20 @@ def settings(b:Settings):
     with db.transaction(True) as c:
         if b.revision!=int(setting(c,'settings_version','0')): raise HTTPException(409,'Einstellungen inzwischen geändert')
         put(c,'timezone',b.timezone); put(c,'weights',json.dumps(b.weights)); put(c,'settings_version',str(b.revision+1))
+        if 'guests_enabled' in b.model_fields_set:
+            put(c,'guests_enabled',json.dumps(b.guests_enabled))
         if 'quick_only_weekdays' in b.model_fields_set:
             put(c,'quick_only_weekdays',json.dumps(sorted(set(b.quick_only_weekdays))))
     return {'ok':True}
 
 @app.get('/api/settings')
 def get_settings():
-    with db.transaction() as c: return {'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':planner.DEFAULTS | json.loads(setting(c,'weights','{}')),'revision':int(setting(c,'settings_version','0')),'quick_only_weekdays':quick_weekdays(c)}
+    with db.transaction() as c: return {'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':planner.DEFAULTS | json.loads(setting(c,'weights','{}')),'revision':int(setting(c,'settings_version','0')),'quick_only_weekdays':quick_weekdays(c),'guests_enabled':guests.enabled(c)}
 
 @app.get('/api/export')
 def export():
     with db.transaction() as c:
-        data={'format':'was-essen-wir','version':1,'dishes':dishes(c),'plans':rows(c,'plans'),'history':rows(c,'history'),'rejections':rows(c,'rejections'),'shopping':rows(c,'shopping'),'settings':{'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':json.loads(setting(c,'weights','{}')),'quick_only_weekdays':quick_weekdays(c)}}
+        data={'format':'was-essen-wir','version':1,'dishes':dishes(c),'plans':rows(c,'plans'),'history':rows(c,'history'),'rejections':rows(c,'rejections'),'shopping':rows(c,'shopping'),'settings':{'timezone':setting(c,'timezone',os.getenv('TZ','Europe/Berlin')),'weights':json.loads(setting(c,'weights','{}')),'quick_only_weekdays':quick_weekdays(c),'guests_enabled':guests.enabled(c)},'guests':guests.read(c)}
     return JSONResponse(data,headers={'Content-Disposition':'attachment; filename="was-essen-wir-backup.json"'})
 
 class ImportData(BaseModel):
@@ -588,6 +592,8 @@ def import_data(b:ImportData):
                 restored=Settings(timezone=tz,weights=weights,revision=0,quick_only_weekdays=config.get('quick_only_weekdays',[]))
                 put(c,'timezone',tz); put(c,'weights',json.dumps(weights))
                 put(c,'quick_only_weekdays',json.dumps(sorted(set(restored.quick_only_weekdays))))
+                put(c,'guests_enabled',json.dumps(Settings(timezone=tz,weights=weights,revision=0,guests_enabled=config.get('guests_enabled',False)).guests_enabled))
+                guests.write(c,guests.GuestData.model_validate(data.get('guests',{})).model_dump())
                 put(c,'settings_version',str(int(setting(c,'settings_version','0'))+1))
                 # Invalidate editors opened against the dataset before restoration.
                 generation=int(time.time()*1000)

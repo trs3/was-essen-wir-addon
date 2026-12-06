@@ -24,17 +24,16 @@ Der Essensplan öffnet ein eigenes Browserfenster und verwendet seinen eigenen H
 
 Weitere Informationen zu Port, HTTPS, Sicherungen und Fehlerdiagnose: [App-Dokumentation](was_essen_wir/DOCS.md).
 
-## Version 1.4.1
+## Version 1.5.0
 
-Die helle Ansicht verwendet kräftigere Farbverläufe und dunklere Schrift. Die Textkontraste auf den neuen Flächen wurden geprüft.
+Der Wochenplan ist die neue Startansicht. Die heutige Karte ist hervorgehoben und enthält die Tagesaktionen. Die Gerichte stehen als kompakte Liste untereinander, mit dauerhaft sichtbaren Tags, Kochinformationen und Bearbeitungsstift. Die Gestaltung entspricht „Wieder dran!“ mit hellen und dunklen Flächen, Desktop-Seitenleiste und mobiler Navigation.
 
-Historientage lassen sich über „Ändern → Nichts“ als „Nichts gekocht“ erfassen. Die ursprüngliche Planung bleibt sichtbar; die Statistik zählt nur tatsächliche Kochereignisse. Hinweise auf erneut eingeplante Gerichte erscheinen in einem gelb-orangen App-Dialog. Außerdem stehen Lieblingsgerichte in der Gerichtsauswahl zuerst und die Tageskarte bietet „Selbst wählen“, einen Einplanen-Haken und einen grünen Gekocht-Button.
+Das optionale Modul **Gäste & Mengen** wird unter **Einstellungen → Euer Haushalt → Optionale Module** aktiviert. Personen erhalten Portionsfaktoren; ihre Auswahl berechnet die Mengen pro Mahlzeit. Individuelle Mengen pro Person und Zutat sind möglich, beispielsweise ein Ei pro Kind. Die Daten sind in vollständigen JSON-Sicherungen enthalten und bleiben beim Ausschalten des Moduls erhalten.
 
-Im App-Store nach Updates suchen und Version 1.4.1 installieren. Vorher eine Sicherung erstellen. Schema-Version 4 wird beim Start automatisch eingerichtet und erhält die bestehenden Daten. Die App nicht deinstallieren.
+Im App-Store nach Updates suchen und Version 1.5.0 installieren. Vorher eine Sicherung erstellen. Bestehende Haushaltsdaten bleiben erhalten; die App nicht deinstallieren. Alle Änderungen stehen im [Änderungsprotokoll](was_essen_wir/CHANGELOG.md).
 
 ## Stand der Prüfung
 
-Für Version 1.4.1 wurden Frontend-Build, 14 Frontend-Tests, 84 Backend-/Pakettests und die ZIP-Struktur geprüft. Die Prüfungen umfassen Speicherung und Korrektur von „Nichts gekocht“, Statistik, Versionskonflikte, ursprüngliche Planung, vollständige JSON-Sicherung und Migration sowie die Termintexte und Aktionen des neuen Dialogs. Für diesen Stand wurde kein neuer Docker-/Supervisor-Prüflauf ausgeführt. Die folgenden Container-Ergebnisse beziehen sich auf Version 1.0.0.
+Für Version 1.5.0 wurden TypeScript-/Vite-Build, 46 Frontendtests, 106 Backend-/Pakettests und die ZIP-Struktur geprüft. Die Oberfläche wurde in Safari am Desktop sowie bei Smartphone-Breite geprüft. Die neuesten kompakten Listenänderungen wurden durch Komponententests und den Build geprüft. Für diesen Stand wurde kein neuer Docker-/Supervisor-Prüflauf ausgeführt. Die folgenden Container-Ergebnisse beziehen sich auf Version 1.0.0.
 
-
-Das Paket wurde unter Docker Desktop auf Linux arm64 gebaut. Anmeldung, Kalender-Abo und Datenerhalt nach Container-Neustart wurden mit einem isolierten Test-Volume geprüft. Ein Start im echten Home-Assistant-Supervisor sowie ein amd64-Prüflauf stehen noch aus.
+Das ursprüngliche Paket wurde unter Docker Desktop auf Linux arm64 gebaut. Anmeldung, Kalender-Abo und Datenerhalt nach Container-Neustart wurden mit einem isolierten Test-Volume geprüft. Ein Start im echten Home-Assistant-Supervisor sowie ein amd64-Prüflauf stehen noch aus.

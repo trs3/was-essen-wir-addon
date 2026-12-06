@@ -1,6 +1,5 @@
 import {useState} from 'react';
 import {planState} from './planState';
-import {PlanLegend} from './PlanLegend';
 
 type Plan = {day: string; dish_id: number|null; original_dish_id?: number|null; status: string};
 type CookingEvent = {id: number; day: string; dish_id: number; version: number};
@@ -40,10 +39,16 @@ export function CookingHistory({today, plans, history, dishes, busy, onCook, onC
       const proposed = plannedId ? dishesById.get(plannedId) : undefined;
       const nothingCooked = !event && plan?.status === 'empty';
       const actual = event ? dishesById.get(event.dish_id) : undefined;
-      const date = new Date(day + 'T12:00:00').toLocaleDateString('de-DE', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+      const dayDate = new Date(day + 'T12:00:00');
+      const date = dayDate.toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+      const weekday = dayDate.toLocaleDateString('de-DE', {weekday: 'long'});
+      const calendarDate = dayDate.toLocaleDateString('de-DE', {day: 'numeric', month: 'long'});
       return <div className="history-row" data-state={planState(day, today, plan?.status, !!event)} key={day}>
+        <time className="history-date" dateTime={day} aria-label={date} title={date}>
+          <span className="history-weekday">{weekday}</span>
+          <span>{calendarDate}</span>
+        </time>
         <div className="history-day">
-          <time dateTime={day}>{date}</time>
           <strong>{event ? actual?.name || 'Unbekanntes Gericht' : nothingCooked ? 'Nichts gekocht' : proposed?.name || 'Kein Vorschlag gespeichert'}</strong>
           <div className="history-meta"><span className={'history-status status ' + (event ? 'cooked' : plan?.status || '')}>
             {event ? '✓ Gekocht' : nothingCooked ? 'Als nicht gekocht erfasst' : proposed ? statusLabels[plan?.status || ''] || 'Noch nicht als gekocht erfasst' : 'Noch nicht als gekocht erfasst'}
@@ -64,7 +69,6 @@ export function CookingHistory({today, plans, history, dishes, busy, onCook, onC
 
   return <section className="card cooking-history">
     <div className="section-title"><h3>Eure vergangenen Tage</h3><button disabled={busy} onClick={onAdd}>＋ Nachtragen</button></div>
-    <PlanLegend includePast/>
     {renderedDays.slice(0, 7)}
     <details className="history-older" onToggle={event => {const open = event.currentTarget.open; setVisibleDays(count => open ? Math.max(count, 37) : 7);}}>
       <summary>Ältere Tage anzeigen</summary>

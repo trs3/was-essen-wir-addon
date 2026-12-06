@@ -1,3 +1,17 @@
+# 1.5.0
+
+- Neues optionales Modul „Gäste & Mengen“, standardmäßig ausgeschaltet und in den Einstellungen aktivierbar.
+- Personen mit Portionsfaktoren, eigene Mahlzeiten mit Zutatenmengen und gemeinsame Gästeauswahl per Ziehen oder Antippen.
+- Individuelle feste Mengen pro Person und Zutat, beispielsweise ein Ei pro Kind oder 0 für nicht gewünschte Zutaten; ganze Stück werden nach dem Addieren aufgerundet.
+- Gemeinsame Speicherung mit Versionsschutz und vollständiger JSON-Sicherung einschließlich älterer Sicherungsformate.
+- Gestaltung aus „Wieder dran!“ mit flachen Farbkarten, Systemschrift, violetten bzw. gelben Akzenten, Desktop-Seitenleiste und mobiler Navigation.
+- Wochenplan als Startansicht; die separate Heute-Seite entfällt. Heute ist im Plan hervorgehoben und bietet die bisherigen Tagesaktionen sowie aufklappbare Notizen und Zutaten.
+- Kompakte Gerichteliste ohne Aufklappfunktion: Tags stehen rechts neben dem Namen vor dem stets sichtbaren Stift; Kochinformationen bleiben direkt sichtbar.
+- Runde Bearbeitungssymbole im Gäste-Modul. Gerichte lassen sich dort nur im Bearbeitungsformular über den Mülleimer löschen.
+- Neue Einheitenauswahl, einheitliche Namensfelder und aktualisierte App-Symbole.
+
+Bestehende Haushaltsdaten bleiben beim Update erhalten. Vorher eine Sicherung erstellen und die App zum Aktualisieren nicht deinstallieren.
+
 # 1.4.1
 
 - Kräftigere, weniger pastellige Farbflächen für Vorschläge, eingeplante Gerichte, Gekochtes und Hinweise in der hellen Ansicht.

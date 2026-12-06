@@ -20,6 +20,14 @@ Eine bisherige Installation über deren JSON-Export sichern. In der neuen App ei
 
 Die Schritte zum lokalen App-Verzeichnis entsprechen der [offiziellen HA-Anleitung](https://contributors.home-assistant.io/apps/first-app/). Die App ist eigenständig erreichbar; ihre Oberfläche wird mit dieser Version in einem eigenen Browserfenster geöffnet. Home-Assistant-Anmeldung und Essensplan-Passwort sind getrennt.
 
+## Bedienung und Gäste & Mengen
+
+Die App startet im Wochenplan. Die heutige Karte ist hervorgehoben und bietet Einplanen, Vorschlagswechsel, Kochbestätigung und spontane Korrekturen. Über „Zu heute“ oder das Logo gelangt ihr zum aktuellen Zeitraum. Die Gerichtesammlung zeigt alle Einträge untereinander; Tags, Kochinformationen und Bearbeitungsstift sind direkt sichtbar.
+
+Unter **Einstellungen → Euer Haushalt → Optionale Module** kann **Gäste & Mengen** eingeschaltet werden. Zunächst Personen einschließlich eurer Haushaltsmitglieder mit Portionsfaktor anlegen: 1 für normal, 0,5 für eine halbe Portion. Mahlzeiten wie Frühstück oder Spaghetti erhalten Zutatenmengen für eine normale Portion. Personen auf „Am Tisch“ ziehen oder antippen; die App berechnet jede Mahlzeit für diese Runde. Brötchen und Eier lassen sich auf ganze Stück aufrunden.
+
+Unter **Personen verwalten → Stift → Individuelle Mengen** kann eine feste Menge für eine bestimmte Zutat eingetragen werden, beispielsweise „Frühstück → Eier → 1 Stück“ pro Kind. 0 ist ebenfalls möglich; andere Zutaten verwenden weiterhin den Faktor. Beim Entfernen der Ausnahme gilt wieder der Faktor. Die Auswahl und alle Moduldaten werden gemeinsam gespeichert und mit der vollständigen JSON-Sicherung gesichert. Beim Ausschalten des Moduls bleiben sie erhalten. Die Mengenverwaltung ist unabhängig von der automatischen Abendessenplanung und deren Einkaufsliste.
+
 ## Zugriff, Kalender und Optionen
 
 Der Standardport ist **3000** auf der IP der HA-VM, nicht der Proxmox-IP. Ist er bereits belegt, im Netzwerkbereich der App einen anderen freien Host-Port für `8000/tcp` einstellen und die App neu starten. Das private Kalender-Abo anschließend in der neuen Installation unter **Einstellungen** neu erstellen und auf den iPhones neu abonnieren. JSON überträgt den Kalender-Schlüssel und das Passwort absichtlich nicht.
