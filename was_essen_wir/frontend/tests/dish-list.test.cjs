@@ -15,7 +15,7 @@ function elements(tree,predicate){
  if(Array.isArray(tree))return tree.flatMap(item=>elements(item,predicate));
  return [...(predicate(tree)?[tree]:[]),...elements(tree.props?.children,predicate)];
 }
-test('dish rows always show metadata and editing without accordion controls',()=>{
+test('dish rows show cooking history beside the name and editing without tags or accordion controls',()=>{
  const tree=DishList({dishes:[pasta,{...pasta,id:2,name:'Suppe',favorite:false}],onEdit(){}});
  const entries=elements(tree,item=>item.type==='article');
  assert.equal(entries.length,2);
@@ -23,14 +23,15 @@ test('dish rows always show metadata and editing without accordion controls',()=
  assert.equal(elements(tree,item=>item.props?.hidden||item.props?.['aria-hidden']===true&&item.type!=='svg').length,0);
  for(const entry of entries){
   assert.equal(elements(entry,item=>item.type==='button').length,1);
-  assert.equal(elements(entry,item=>item.props?.className==='dish-list-meta').length,1);
+  assert.equal(elements(entry,item=>item.props?.className==='dish-list-meta').length,0);
+  assert.ok(React.Children.toArray(entry.props.children).some(item=>item.props?.className==='dish-list-history'));
   assert.equal(elements(entry,item=>item.props?.className==='dish-list-history').length,1);
  }
  const full=renderToStaticMarkup(tree);
  assert.match(full,/Sauce langsam köcheln/);
  assert.match(full,/250,5 g/);
- assert.match(full,/vegetarisch/);
- assert.match(full,/Etwas häufiger gewünscht/);
+ assert.doesNotMatch(full,/vegetarisch|Etwas häufiger gewünscht|Nudelgerichte|effort-badge/);
+ assert.match(full,/zuletzt vor 5 Tagen/);
  assert.match(full,/3× gekocht/);
 });
 test('the edit action passes the complete original dish, including its version',()=>{
@@ -46,7 +47,12 @@ test('inactive dishes remain identified and empty optional details are omitted',
  const tree=DishList({dishes:[{...pasta,active:false,favorite:false,note:'',ingredients:[],tags:[],cooked_count:0,last_cooked:null}],onEdit(){}});
  const html=renderToStaticMarkup(tree);
  assert.match(html,/Inaktiv/);
- assert.match(html,/Noch nie gekocht/);
+ assert.match(html,/noch nie gekocht/);
  assert.doesNotMatch(html,/Notiz &amp; Zubereitung|<h4>Zutaten/);
  assert.equal(DishList({dishes:[],onEdit(){}}),null);
+});
+
+test('cooking history uses singular for one day',()=>{
+ const html=renderToStaticMarkup(DishList({dishes:[{...pasta,days_since_cooked:1,cooked_count:1}],onEdit(){}}));
+ assert.match(html,/1× gekocht · zuletzt vor 1 Tag</);
 });

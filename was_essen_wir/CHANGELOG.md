@@ -1,3 +1,11 @@
+# 1.5.1
+
+- Wochenplan: Wochentag und Datum stehen auch heute oben; „Heute · Auf eurem Tisch“ folgt darunter.
+- Die Zusatzaktionen „Anderes Gericht gekocht“ und „＋ Neues Gericht“ entfallen auf der heutigen Karte.
+- Einheitliche Buttonhöhen und Rahmen; Symbolbuttons sind auf allen Wochenkarten kreisrund.
+- Gerichteliste: größere Namen, keine Tags oder Eigenschaftslabels; Kochhäufigkeit und letzter Kochzeitpunkt stehen rechts neben dem Namen vor dem Stift.
+- Korrekte Einzahl für „vor 1 Tag“ in der Gerichteliste.
+
 # 1.5.0
 
 - Neues optionales Modul „Gäste & Mengen“, standardmäßig ausgeschaltet und in den Einstellungen aktivierbar.

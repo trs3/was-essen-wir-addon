@@ -22,7 +22,7 @@ Die Schritte zum lokalen App-Verzeichnis entsprechen der [offiziellen HA-Anleitu
 
 ## Bedienung und Gäste & Mengen
 
-Die App startet im Wochenplan. Die heutige Karte ist hervorgehoben und bietet Einplanen, Vorschlagswechsel, Kochbestätigung und spontane Korrekturen. Über „Zu heute“ oder das Logo gelangt ihr zum aktuellen Zeitraum. Die Gerichtesammlung zeigt alle Einträge untereinander; Tags, Kochinformationen und Bearbeitungsstift sind direkt sichtbar.
+Die App startet im Wochenplan. Die heutige Karte ist hervorgehoben und bietet Einplanen, Vorschlagswechsel, Kochbestätigung und die Korrektur eines bereits gekochten Gerichts. Wochentag und Datum stehen ganz oben; die Heute-Markierung folgt darunter. Über „Zu heute“ oder das Logo gelangt ihr zum aktuellen Zeitraum. Die Gerichtesammlung zeigt alle Einträge untereinander; der größere Gerichtname, Kochhäufigkeit und letzter Kochzeitpunkt stehen mit dem Bearbeitungsstift in einer Zeile. Tags und Eigenschaftslabels sind in der Liste ausgeblendet.
 
 Unter **Einstellungen → Euer Haushalt → Optionale Module** kann **Gäste & Mengen** eingeschaltet werden. Zunächst Personen einschließlich eurer Haushaltsmitglieder mit Portionsfaktor anlegen: 1 für normal, 0,5 für eine halbe Portion. Mahlzeiten wie Frühstück oder Spaghetti erhalten Zutatenmengen für eine normale Portion. Personen auf „Am Tisch“ ziehen oder antippen; die App berechnet jede Mahlzeit für diese Runde. Brötchen und Eier lassen sich auf ganze Stück aufrunden.
 

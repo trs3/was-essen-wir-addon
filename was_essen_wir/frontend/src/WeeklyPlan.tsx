@@ -18,8 +18,8 @@ export function WeeklyPlan({today,start,days,dishes,plans,history,busy,suggestio
   const dish=dishes.find(item=>item.id===(event?.dish_id??plan?.dish_id));
   const hasRecipe=!!dish&&(!!dish.note?.trim()||dish.ingredients.length>0);
   return <section className={'card day'+(current?' current':'')} data-state={planState(day,today,plan?.status,!!event)} aria-label={current?'Heute im Wochenplan':undefined} key={day}>
-   {current&&<div className="current-day-heading"><span className="today-marker">Heute</span><span>Auf eurem Tisch</span></div>}
    <div className="day-title"><div className="day-date"><span className="day-weekday">{format(day,{weekday:'long'})}</span><time dateTime={day} aria-current={current?'date':undefined}>{format(day,{day:'numeric',month:'long'})}</time></div><span className={'status '+(event?'cooked':plan?.status||'')}>{event?'✓ Gekocht':plan?labels[plan.status]:'Noch offen'}</span></div>
+   {current&&<div className="current-day-heading"><span className="today-marker">Heute</span><span>Auf eurem Tisch</span></div>}
    <h3>{dish?.name||(plan?.status==='empty'?'Freier Abend':current?'Was gibt es heute?':'Noch etwas Platz für Ideen.')}</h3>
    {dish&&<span className="category" data-category={dish.category}>{dish.category}</span>}
    {current&&dish&&<p className="current-dish-history">{dish.last_cooked?`Zuletzt gekocht am ${format(dish.last_cooked,{day:'numeric',month:'long'})} · vor ${dish.days_since_cooked} Tagen`:'Noch nie gekocht – ein guter Moment zum Ausprobieren.'}</p>}
@@ -34,8 +34,8 @@ export function WeeklyPlan({today,start,days,dishes,plans,history,busy,suggestio
       {day<=today&&<button className={current?'primary cook-button':undefined} disabled={busy} onClick={()=>onCook(day,dish.id)}>{current&&<Icon name="check" size={18}/>}Gekocht!</button>}
      </>}
     </>}
+    {current&&event&&<button disabled={busy} onClick={()=>onChooseCooking(day)}>Gekochtes Gericht korrigieren</button>}
    </div>
-   {current&&<div className="current-extra-actions"><button className="link" disabled={busy} onClick={()=>onChooseCooking(day)}>{event?'Gekochtes Gericht korrigieren':'Anderes Gericht gekocht'}</button>{dish&&<button className="link" disabled={busy} onClick={()=>onAddDish()}>＋ Neues Gericht</button>}</div>}
   </section>;
  })}</div>;
 }

@@ -26,7 +26,10 @@ test('renders seven chronological days with one prominent today card and its rec
  assert.equal(cards(tree).length,7);
  assert.equal(elements(tree,item=>item.props?.['aria-label']==='Heute im Wochenplan').length,1);
  assert.match(html,/aria-current="date"/);
- assert.match(renderToStaticMarkup(today(tree)),/Heute<\/span>/);
+ const current=renderToStaticMarkup(today(tree));
+ assert.match(current,/Heute<\/span>/);
+ assert.ok(current.indexOf('class="day-title"')<current.indexOf('class="current-day-heading"'));
+ assert.doesNotMatch(current,/Anderes Gericht gekocht|＋ Neues Gericht/);
  assert.match(renderToStaticMarkup(today(tree)),/Sauce langsam köcheln/);
  assert.match(renderToStaticMarkup(today(tree)),/250 g/);
  assert.doesNotMatch(renderToStaticMarkup(cards(tree)[1]),/Sauce langsam köcheln/);
@@ -40,8 +43,7 @@ test('today actions use the correct date and dish; future meals cannot be marked
  button(current,'6. Dezember: Einplanen').props.onClick();
  const cook=elements(current,item=>item.type==='button'&&item.props.className==='primary cook-button')[0];
  cook.props.onClick();
- button(current,'Anderes Gericht gekocht').props.onClick();
- assert.deepEqual(calls,[['replace',props.today],['choose',props.today],['confirm',props.today],['cook',props.today,1],['other',props.today]]);
+ assert.deepEqual(calls,[['replace',props.today],['choose',props.today],['confirm',props.today],['cook',props.today,1]]);
  assert.equal(elements(cards(tree)[1],item=>item.type==='button'&&item.props.children==='Gekocht!').length,0);
 });
 test('actual cooking takes precedence and retains a correction action for today',()=>{
@@ -50,6 +52,7 @@ test('actual cooking takes precedence and retains a correction action for today'
  assert.match(html,/<h3>Suppe<\/h3>/);
  assert.match(html,/✓ Gekocht/);
  assert.ok(button(current,'Gekochtes Gericht korrigieren'));
+ assert.doesNotMatch(html,/Anderes Gericht gekocht|＋ Neues Gericht/);
  assert.equal(button(current,'Selbst wählen'),undefined);
  assert.equal(button(current,'6. Dezember: Neuer Vorschlag'),undefined);
 });
