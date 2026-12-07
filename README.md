@@ -24,16 +24,16 @@ Der Essensplan öffnet ein eigenes Browserfenster und verwendet seinen eigenen H
 
 Weitere Informationen zu Port, HTTPS, Sicherungen und Fehlerdiagnose: [App-Dokumentation](was_essen_wir/DOCS.md).
 
-## Version 1.5.1
+## Version 1.5.2
 
-Der Wochenplan ist die neue Startansicht. Die heutige Karte ist hervorgehoben und enthält die Tagesaktionen. Die Gerichte stehen als kompakte Liste untereinander, mit größeren Namen und Kochinformationen neben dem dauerhaft sichtbaren Bearbeitungsstift. Tags sind in der Liste ausgeblendet. Wochentag und Datum stehen auch heute oben; die Wochenkarten verwenden einheitlich geformte Buttons. Die Gestaltung entspricht „Wieder dran!“ mit hellen und dunklen Flächen, Desktop-Seitenleiste und mobiler Navigation.
+Der Wochenplan ist die neue Startansicht. Die heutige Karte ist hervorgehoben und enthält die Tagesaktionen. Die Gerichte stehen als kompakte Liste untereinander, mit größeren Namen und Kochinformationen neben dem dauerhaft sichtbaren Bearbeitungsstift. Tags und Zutaten sind in der Liste ausgeblendet; die Kochanzahl erscheint mit gelbem Kochtopfsymbol. Mobil stehen die Kochinformationen unter dem Namen. Der Wochenplan beginnt immer heute und benötigt kein Startdatumsfeld. Wochentag und Datum stehen auch heute oben; die Wochenkarten verwenden einheitlich geformte Buttons. Die Gestaltung entspricht „Wieder dran!“ mit hellen und dunklen Flächen, Desktop-Seitenleiste und mobiler Navigation.
 
-Das optionale Modul **Gäste & Mengen** wird unter **Einstellungen → Euer Haushalt → Optionale Module** aktiviert. Personen erhalten Portionsfaktoren; ihre Auswahl berechnet die Mengen pro Mahlzeit. Individuelle Mengen pro Person und Zutat sind möglich, beispielsweise ein Ei pro Kind. Die Daten sind in vollständigen JSON-Sicherungen enthalten und bleiben beim Ausschalten des Moduls erhalten.
+Das optionale Modul **Gäste & Mengen** wird unter **Einstellungen → Euer Haushalt → Optionale Module** aktiviert. Personen erhalten Portionsfaktoren; alle stehen unter „Am Tisch“ und lassen sich per Antippen aktivieren. Aktive Personen nutzen die Farbe eingeplanter Gerichte. Neue Personen werden unter „Personen verwalten“ angelegt. Ihre Auswahl berechnet die Mengen pro Mahlzeit. Individuelle Mengen pro Person und Zutat sind möglich, beispielsweise ein Ei pro Kind. Die Daten sind in vollständigen JSON-Sicherungen enthalten und bleiben beim Ausschalten des Moduls erhalten.
 
-Im App-Store nach Updates suchen und Version 1.5.1 installieren. Vorher eine Sicherung erstellen. Bestehende Haushaltsdaten bleiben erhalten; die App nicht deinstallieren. Alle Änderungen stehen im [Änderungsprotokoll](was_essen_wir/CHANGELOG.md).
+Im App-Store nach Updates suchen und Version 1.5.2 installieren. Vorher eine Sicherung erstellen. Bestehende Haushaltsdaten bleiben erhalten; die App nicht deinstallieren. Alle Änderungen stehen im [Änderungsprotokoll](was_essen_wir/CHANGELOG.md).
 
 ## Stand der Prüfung
 
-Für Version 1.5.1 wurden TypeScript-/Vite-Build, 47 Frontendtests, 106 Backend-/Pakettests und die ZIP-Struktur geprüft. Die Oberfläche wurde in Safari am Desktop sowie bei Smartphone-Breite geprüft. Die neuesten kompakten Listenänderungen wurden durch Komponententests und den Build geprüft. Für diesen Stand wurde kein neuer Docker-/Supervisor-Prüflauf ausgeführt. Die folgenden Container-Ergebnisse beziehen sich auf Version 1.0.0.
+Für Version 1.5.2 wurden TypeScript-/Vite-Build, 49 Frontendtests, 106 Backend-/Pakettests und die ZIP-Struktur geprüft. Die vereinfachte Gästeauswahl wurde in Safari am Desktop geprüft. Frühere Oberflächenstände wurden auch bei Smartphone-Breite geprüft; die aktuellen mobilen Layoutänderungen wurden durch Komponententests und den Build geprüft. Für diesen Stand wurde kein neuer Docker-/Supervisor-Prüflauf ausgeführt. Die folgenden Container-Ergebnisse beziehen sich auf Version 1.0.0.
 
 Das ursprüngliche Paket wurde unter Docker Desktop auf Linux arm64 gebaut. Anmeldung, Kalender-Abo und Datenerhalt nach Container-Neustart wurden mit einem isolierten Test-Volume geprüft. Ein Start im echten Home-Assistant-Supervisor sowie ein amd64-Prüflauf stehen noch aus.

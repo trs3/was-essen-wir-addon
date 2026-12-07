@@ -32,30 +32,30 @@ async function scenario(check){
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
-test('dragging a guest onto the table saves the shared selection, without duplicates',async()=>scenario(async({render,calls})=>{
- let tree=render();const transferred={};
- button(tree,'Kim hinzufügen').props.onDragStart({dataTransfer:{setData:(key,value)=>transferred[key]=value}});
- assert.equal(transferred['text/plain'],'b');
+test('all people are toggle buttons at the table, without dragging or avatars',async()=>scenario(async({render})=>{
+ const tree=render();
  const table=elements(tree,e=>e.props?.['aria-label']==='Anwesende Personen')[0];
- table.props.onDrop({preventDefault(){},dataTransfer:{getData:key=>transferred[key]}});
- await flush();
- assert.deepEqual(calls[0].body.selected,['a','b']);
- tree=render();elements(tree,e=>e.props?.['aria-label']==='Anwesende Personen')[0].props.onDrop({preventDefault(){},dataTransfer:{getData:()=> 'b'}});
- await flush();assert.equal(calls.length,1);
+ const people=elements(table,e=>e.type==='button'&&e.props.className==='guest-person');
+ assert.equal(people.length,2);
+ assert.equal(button(table,'Alex').props['aria-pressed'],true);
+ assert.equal(button(table,'Kim').props['aria-pressed'],false);
+ assert.equal(elements(tree,e=>e.props?.draggable||e.props?.onDrop||e.props?.onDragStart).length,0);
+ const html=renderToStaticMarkup(table);
+ assert.doesNotMatch(html,/guest-avatar|EURE RUNDE|ziehen|>＋|>×/);
 }));
 
 test('tapping adds and removes guests with the same calculated quantities',async()=>scenario(async({render,calls})=>{
- button(render(),'Kim hinzufügen').props.onClick();await flush();
+ button(render(),'Kim').props.onClick();await flush();
  const html=renderToStaticMarkup(render());
  assert.match(html,/2 Personen · 2,25 Portionen/);
  assert.match(html,/5 Stück/);
- button(render(),'Alex entfernen').props.onClick();await flush();
+ button(render(),'Alex').props.onClick();await flush();
  assert.deepEqual(calls[1].body.selected,['b']);
  assert.match(renderToStaticMarkup(render()),/2 Stück/);
 }));
 
 test('person form saves the chosen factor and preserves the editing revision',async()=>scenario(async({render,calls,states})=>{
- button(render(),'＋ Person').props.onClick();
+ button(render(),'Person hinzufügen').props.onClick();
  let tree=render(),editor=elements(tree,e=>e.props?.className==='card guest-editor')[0];
  by(editor,'input')[0].props.onChange({target:{value:'Sam'}});
  editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
@@ -191,4 +191,14 @@ test('deleting from the editor confirms, cleans individual amounts and keeps the
   assert.deepEqual(calls[0].body.people[1].overrides,[]);
   assert.equal(elements(render(),e=>e.props?.className==='card guest-editor').length,0);
  }finally{global.confirm=original;}
+}));
+
+test('people can be added from management even when no people exist',async()=>scenario(async({render,states})=>{
+ states[0]={...states[0],people:[],selected:[]};
+ const tree=render();
+ const manage=by(tree,'details').find(entry=>renderToStaticMarkup(entry).includes('Personen verwalten'));
+ assert.ok(button(manage,'Person hinzufügen'));
+ assert.equal(button(elements(tree,e=>e.props?.['aria-label']==='Anwesende Personen')[0],'Person hinzufügen'),undefined);
+ button(manage,'Person hinzufügen').props.onClick();
+ assert.equal(elements(by(render(),'details')[0],e=>e.props?.className==='card guest-editor').length,1);
 }));

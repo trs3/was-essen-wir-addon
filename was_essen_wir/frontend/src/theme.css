@@ -464,6 +464,7 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 .day-actions button, .history-actions button, .hero-actions button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .hero-actions .cook-button { display: inline-flex; align-items: center; gap: 7px; background: var(--surface); color: var(--success); }
 .day-actions .day-symbol, .hero-actions .day-symbol, .history-actions .day-symbol { border-radius: 50%; }
+.cooking-history .history-actions .day-symbol { box-sizing: border-box; flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
 .category, .category[data-category], .hero .category, .dish-card .category, .dish-tag, .tags span { background: var(--surface-soft); color: var(--muted); border-radius: 9px; font-weight: 500; }
 .hero .category, .day .category { background: var(--task-icon-fill); color: inherit; }
 .dish-grid .dish-card { border: 1px solid var(--line); padding: 24px; border-radius: 24px; }
@@ -538,14 +539,23 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 
 /* Guest cards share the same visual language, including equal name widths. */
 .guest-planner { --guest-name-width: clamp(180px,23vw,300px); }
-.guest-editor, .guest-layout .card, .guest-meals .card { border: 1px solid var(--line); border-radius: 24px; }
-.guest-person { border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; background: var(--surface-soft); }
-.guest-avatar { background: var(--accent-soft); color: var(--accent-text); border-radius: 13px; }
-.guest-person > span:last-child { color: var(--muted); }
-.guest-table { background: var(--surface); outline-color: var(--line); }
-.guest-table-over { background: var(--accent-soft); outline-color: var(--accent); }
+.guest-editor, .guest-table, .guest-meals .card { border: 1px solid var(--line); border-radius: 24px; }
+.guest-meals .card { background: var(--suggested-surface); }
+.guest-person { border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; background: var(--surface-soft); cursor: pointer; }
+.guest-person:active { cursor: pointer; }
+.guest-person[aria-pressed="true"] { background: var(--confirmed-surface); border-color: var(--line); color: var(--task-ink); }
+.guest-person[aria-pressed="true"] small { color: inherit; }
+.guest-table { background: var(--surface); min-height: 0; outline: none; }
 .guest-totals strong { font-size: 26px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .guest-totals small { color: var(--muted); }
+.guest-totals li:last-child { border-bottom: 0; padding-bottom: 0; }
+.guest-management { position: relative; }
+.guest-management > summary { min-height: 48px; line-height: 48px; margin: 0; padding-right: 200px; }
+.guest-manage-toolbar { position: absolute; top: 24px; right: 24px; display: flex; justify-content: flex-end; }
+.guest-management > .guest-editor { margin: 16px 0; }
+.guest-manage { margin-top: 16px; }
+.guest-manage > div { padding: 12px 0; }
+.guest-manage > div:last-child { padding-bottom: 0; }
 .guest-ingredient > button, .guest-override > button { border-radius: 50%; padding: 10px; }
 .guest-overrides { border-color: var(--line); }
 .guest-overrides small { color: var(--muted); }
@@ -559,7 +569,7 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
   .sidebar .nav-item.active:hover, .mobile-nav .nav-item.active:hover { background: var(--accent-soft); color: var(--accent-text); }
   button.dish-card:not(:disabled):hover { background: var(--surface-soft); color: var(--ink); }
   .hero-actions .cook-button:not(:disabled):hover { background: var(--success-bg); color: var(--success); }
-  .guest-person:not(:disabled):hover { background: var(--accent-soft); }
+  .guest-person[aria-pressed="false"]:not(:disabled):hover { background: var(--accent-soft); }
 }
 @media (max-width: 1100px) {
   .sidebar { width: 210px; padding-inline: 12px; }
@@ -606,6 +616,8 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
   .modal-backdrop { align-items: flex-end; padding: 10px; }
   .modal { max-height: 92dvh; padding: 24px 20px max(24px,env(safe-area-inset-bottom)); border-radius: 24px 24px 12px 12px; }
   .guest-planner { --guest-name-width: 100%; }
+  .guest-management > summary { padding-right: 0; }
+  .guest-manage-toolbar { position: static; margin-top: 16px; }
   .guest-ingredient { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .date-label input { max-width: 160px; }
 }
@@ -699,7 +711,9 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 .dish-list-favorite { display: inline-flex; color: var(--red); }
 .dish-list-body { grid-column: 1 / -1; min-width: 0; }
 .dish-list-edit { grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; color: var(--muted); }
-.dish-list-history { grid-column: 2; grid-row: 1; margin: 0; min-width: 0; max-width: 45vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; font-size: 13px; color: var(--muted); }
+.dish-list-history { display: flex; align-items: center; gap: 5px; grid-column: 2; grid-row: 1; margin: 0; min-width: 0; max-width: 45vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; font-size: 13px; color: var(--muted); }
+.dish-list-cook-count { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.dish-list-cook-count svg { color: var(--palette-yellow); }
 .dish-list-recipe { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .dish-list-recipe > section { min-width: 0; }
 .dish-list-recipe > section:only-child { grid-column: 1 / -1; }
@@ -710,8 +724,10 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 .dish-list-recipe li > span:last-child { flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
 .dish-list-inactive .dish-list-name { color: var(--muted); }
 @media (max-width: 760px) {
- .dish-list-item { padding: 14px 16px; column-gap: 10px; }
+ .dish-list-item { grid-template-columns: minmax(0,1fr) 44px; padding: 14px 16px; gap: 4px 10px; }
  .dish-list-name { font-size: 18px; }
- .dish-list-history { font-size: 12px; }
+ .dish-list-heading { grid-row: 1; }
+ .dish-list-history { grid-column: 1; grid-row: 2; max-width: none; text-align: left; font-size: 12px; }
+ .dish-list-edit { grid-column: 2; grid-row: 1 / 3; }
  .dish-list-recipe { grid-template-columns: minmax(0,1fr); gap: 20px; }
 }

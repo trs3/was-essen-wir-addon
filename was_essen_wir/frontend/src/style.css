@@ -96,20 +96,14 @@ button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit
 
 /* Optional guest calculator */
 .guest-planner { --guest-name-width: clamp(180px,30vw,320px); }
-.guest-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 20px; }
-.guest-layout > *, .guest-meals > * { min-width: 0; }
 .guest-planner .section-title h3 { margin: 0; }
 .guest-planner .section-title p { margin: 10px 0 0; }
 .guest-planner .section-title > span { font-size: 13px; color: var(--muted); }
 .guest-people { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
-.guest-person { width: 190px; flex: 0 0 190px; display: flex; align-items: center; gap: 12px; text-align: left; max-width: 100%; cursor: grab; }
-.guest-person:active { cursor: grabbing; }
-.guest-person > span:nth-child(2) { flex: 1; min-width: 0; }
+.guest-person { width: 190px; flex: 0 0 190px; display: flex; align-items: center; gap: 12px; text-align: left; max-width: 100%; cursor: pointer; }
+.guest-person > span { flex: 1; min-width: 0; }
 .guest-person small, .guest-totals small { display: block; font-weight: 400; }
-.guest-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--green); color: white; }
 .guest-table { min-height: 260px; outline: 2px dashed var(--line); outline-offset: -8px; }
-.guest-table-over { outline-color: var(--green); background: var(--soft); }
-.guest-drop-hint { padding: 28px 0; text-align: center; }
 .guest-table > small { display: block; }
 .guest-save-status { min-height: 24px; font-size: 12px; margin: 0 0 12px; }
 .guest-editor fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }

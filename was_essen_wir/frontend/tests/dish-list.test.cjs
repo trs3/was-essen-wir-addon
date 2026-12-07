@@ -29,10 +29,12 @@ test('dish rows show cooking history beside the name and editing without tags or
  }
  const full=renderToStaticMarkup(tree);
  assert.match(full,/Sauce langsam köcheln/);
- assert.match(full,/250,5 g/);
+ assert.doesNotMatch(full,/250,5 g|<h4>Zutaten/);
  assert.doesNotMatch(full,/vegetarisch|Etwas häufiger gewünscht|Nudelgerichte|effort-badge/);
  assert.match(full,/zuletzt vor 5 Tagen/);
- assert.match(full,/3× gekocht/);
+ assert.match(full,/aria-label="3 Mal gekocht"/);
+ assert.match(full,/>3×</);
+ assert.equal(elements(tree,item=>item.props?.name==='pot').length,2);
 });
 test('the edit action passes the complete original dish, including its version',()=>{
  const calls=[];
@@ -54,5 +56,12 @@ test('inactive dishes remain identified and empty optional details are omitted',
 
 test('cooking history uses singular for one day',()=>{
  const html=renderToStaticMarkup(DishList({dishes:[{...pasta,days_since_cooked:1,cooked_count:1}],onEdit(){}}));
- assert.match(html,/1× gekocht · zuletzt vor 1 Tag</);
+ assert.match(html,/>1×</);
+ assert.match(html,/zuletzt vor 1 Tag</);
+});
+
+test('ingredients alone do not add details to the list',()=>{
+ const tree=DishList({dishes:[{...pasta,note:''}],onEdit(){}});
+ assert.equal(elements(tree,item=>item.props?.className==='dish-list-body').length,0);
+ assert.doesNotMatch(renderToStaticMarkup(tree),/Nudeln|250,5/);
 });

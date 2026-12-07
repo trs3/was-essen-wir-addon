@@ -1,3 +1,12 @@
+# 1.5.2
+
+- Gäste & Mengen: alle Personen direkt unter „Am Tisch“ per Antippen aktivieren; aktive Personen verwenden die Farbe eingeplanter Gerichte.
+- Separate Personenkarte, Ziehmechanik, Buchstabenkreise und Auswahl-Plus/Kreuz entfallen. Neue Personen werden oben rechts unter „Personen verwalten“ angelegt.
+- Mengen-Karten verwenden den Vorschlagshintergrund des Wochenplans; einheitliche Abstände und kein Trennstrich nach der letzten Zutat.
+- Gerichteliste ohne Zutaten; Kochanzahl mit gelbem Kochtopfsymbol. Mobil stehen Kochanzahl und letzter Kochzeitpunkt unter dem Namen.
+- Wochenplan beginnt immer heute; „Ab“ und das Startdatumsfeld entfallen dort.
+- Haken- und Löschbuttons in der Historie sind mit 44 × 44 Pixeln kreisrund.
+
 # 1.5.1
 
 - Wochenplan: Wochentag und Datum stehen auch heute oben; „Heute · Auf eurem Tisch“ folgt darunter.

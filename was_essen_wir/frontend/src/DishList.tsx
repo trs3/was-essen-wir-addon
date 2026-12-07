@@ -13,12 +13,11 @@ export function DishList<T extends ListedDish>({dishes,onEdit}:{dishes:T[];onEdi
    {!!dish.favorite&&<span className="dish-list-favorite" aria-label="Lieblingsgericht"><Icon name="heart" size={18}/></span>}
    {!dish.active&&<span className="inactive-badge">Inaktiv</span>}
   </div>
-  <p className="dish-list-history" title={dish.last_cooked?`Zuletzt gekocht am ${new Date(dish.last_cooked+'T12:00:00').toLocaleDateString('de-DE')}`:undefined}>{dish.cooked_count}× gekocht · {dish.last_cooked?`zuletzt vor ${dish.days_since_cooked} ${dish.days_since_cooked===1?'Tag':'Tagen'}`:'noch nie gekocht'}</p>
+  <p className="dish-list-history" title={dish.last_cooked?`Zuletzt gekocht am ${new Date(dish.last_cooked+'T12:00:00').toLocaleDateString('de-DE')}`:undefined}><span className="dish-list-cook-count" aria-label={`${dish.cooked_count} Mal gekocht`}><Icon name="pot" size={19}/><span>{dish.cooked_count}×</span></span><span> · {dish.last_cooked?`zuletzt vor ${dish.days_since_cooked} ${dish.days_since_cooked===1?'Tag':'Tagen'}`:'noch nie gekocht'}</span></p>
   <button type="button" className="dish-list-edit" title="Gericht bearbeiten" aria-label={`${dish.name} bearbeiten`} onClick={()=>onEdit(dish)}><Icon name="pencil" size={20}/></button>
-  {(dish.note.trim()||dish.ingredients.length>0)&&<div className="dish-list-body">
+  {dish.note.trim()&&<div className="dish-list-body">
    <div className="dish-list-recipe">
     {dish.note.trim()&&<section><h4>Notiz & Zubereitung</h4><p className="pre">{dish.note}</p></section>}
-    {dish.ingredients.length>0&&<section><h4>Zutaten</h4><ul>{dish.ingredients.map((ingredient,index)=><li key={index}><span>{ingredient.name}</span><span>{ingredient.amount.toLocaleString('de-DE')} {ingredient.unit}</span></li>)}</ul></section>}
    </div>
   </div>}
  </article>)}</div>;
