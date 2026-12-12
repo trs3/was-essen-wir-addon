@@ -4,6 +4,7 @@ import {planState} from './planState';
 type Plan = {day: string; dish_id: number|null; original_dish_id?: number|null; status: string};
 type CookingEvent = {id: number; day: string; dish_id: number; version: number};
 type Props = {
+  celebratingDay?: string;
   today: string;
   plans: Plan[];
   history: CookingEvent[];
@@ -27,7 +28,7 @@ const statusLabels: Record<string, string> = {
   fixed: 'Eingeplant · noch nicht als gekocht erfasst',
 };
 
-export function CookingHistory({today, plans, history, dishes, busy, onCook, onChoose, onDelete, onAdd}: Props) {
+export function CookingHistory({celebratingDay, today, plans, history, dishes, busy, onCook, onChoose, onDelete, onAdd}: Props) {
   const [visibleDays, setVisibleDays] = useState(7);
   const plansByDay = new Map(plans.map(plan => [plan.day, plan]));
   const historyByDay = new Map(history.map(event => [event.day, event]));
@@ -43,7 +44,7 @@ export function CookingHistory({today, plans, history, dishes, busy, onCook, onC
       const date = dayDate.toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
       const weekday = dayDate.toLocaleDateString('de-DE', {weekday: 'long'});
       const calendarDate = dayDate.toLocaleDateString('de-DE', {day: 'numeric', month: 'long'});
-      return <div className="history-row" data-state={planState(day, today, plan?.status, !!event)} key={day}>
+      return <div className={'history-row'+(celebratingDay===day?' cooking-success':'')} data-state={planState(day, today, plan?.status, !!event)} key={day}>
         <time className="history-date" dateTime={day} aria-label={date} title={date}>
           <span className="history-weekday">{weekday}</span>
           <span>{calendarDate}</span>

@@ -290,17 +290,17 @@ header { min-height: 100px; padding-top: 12px; padding-bottom: 12px; }
 }
 
 /* Dates lead each history row, followed by the meal and its status. */
-.cooking-history .history-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: start; gap: 16px; }
+.cooking-history .history-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
 .history-date { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--text); }
 .history-weekday { font-weight: 700; }
 .cooking-history .history-day { min-width: 0; }
 .cooking-history .history-actions { justify-content: flex-end; }
 @media (max-width: 1050px) {
-  .cooking-history .history-row { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .cooking-history .history-row { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
   .cooking-history .history-actions { grid-column: 2; justify-content: flex-start; }
 }
 @media (max-width: 760px) and (min-width: 601px) {
-  .cooking-history .history-row { grid-template-columns: 120px minmax(0, 1fr) auto; }
+  .cooking-history .history-row { grid-template-columns: 96px minmax(0, 1fr) auto; }
   .cooking-history .history-actions { grid-column: auto; justify-content: flex-end; }
 }
 @media (max-width: 400px) {
@@ -363,9 +363,9 @@ button {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
-  transition: background .15s, border-color .15s;
+  transition: background .15s, border-color .15s, transform .18s ease-out;
 }
-button:active { transform: none; background: var(--card-press); }
+button:active:not(:disabled) { transform: scale(.96); background: var(--card-press); }
 button:disabled { cursor: default; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
 textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -627,7 +627,7 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
   .cooking-history .section-title > button { font-size: 12px; padding-inline: 14px; }
   .brand { font-size: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none!important; scroll-behavior: auto!important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none!important; transition: none!important; scroll-behavior: auto!important; } }
 
 .mobile-nav .mobile-nav-label { white-space: nowrap; }
 
@@ -674,6 +674,8 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
   border-radius: 50%;
 }
 .plan-grid .day.current .day-actions .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--line); }
+.plan-grid .day.current .day-actions .cook-button { margin-left: auto; }
+.settings-version { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
 .back-to-today { white-space: nowrap; }
 @media (max-width: 760px) {
   .plan-grid .day.current { grid-column: auto; padding: 21px; }
@@ -730,4 +732,112 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
  .dish-list-history { grid-column: 1; grid-row: 2; max-width: none; text-align: left; font-size: 12px; }
  .dish-list-edit { grid-column: 2; grid-row: 1 / 3; }
  .dish-list-recipe { grid-template-columns: minmax(0,1fr); gap: 20px; }
+}
+
+/* Confirmed cooking uses the same continuous confetti as Wieder dran. */
+.cooking-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cooking-celebration i {
+  position: absolute;
+  left: var(--x);
+  top: -24px;
+  width: var(--width);
+  height: var(--height);
+  opacity: 0;
+  animation: cooking-confetti var(--duration) var(--delay) linear forwards;
+}
+.cooking-celebration i::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--color);
+  animation: cooking-tumble var(--duration) var(--delay) linear both;
+}
+@keyframes cooking-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--sway), 47.25vh);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 105vh);
+  }
+}
+@keyframes cooking-tumble {
+  0% {
+    transform: rotate(var(--start-turn)) scaleX(1);
+  }
+  50% {
+    transform: rotate(calc((var(--start-turn) + var(--turn)) / 2)) scaleX(0.55);
+  }
+  100% {
+    transform: rotate(var(--turn)) scaleX(1);
+  }
+}
+
+.cooking-celebration-mark {
+ position: absolute; top: max(100px, 22vh); left: 50%;
+ display: flex; align-items: center; gap: 12px; padding: 18px 24px;
+ border: 1px solid var(--line); border-radius: 24px; background: var(--surface);
+ color: var(--success); box-shadow: var(--shadow); font-size: 19px; font-weight: 600;
+ white-space: nowrap; opacity: 0; animation: cooking-pot-pop 1600ms ease-out both;
+}
+.cooking-celebration-mark > svg { animation: cooking-pot-bounce 650ms ease-out both; }
+.cooking-success { animation: cooking-card-success 800ms ease-out; }
+@keyframes cooking-pot-pop {
+ 0% { opacity: 0; transform: translate(-50%, 14px) scale(.85); }
+ 20% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+ 35%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+ 100% { opacity: 0; transform: translate(-50%, -10px) scale(1); }
+}
+@keyframes cooking-pot-bounce {
+ 0% { transform: rotate(-12deg) scale(.8); }
+ 45% { transform: rotate(8deg) scale(1.1); }
+ 75% { transform: rotate(-4deg); }
+ 100% { transform: rotate(0) scale(1); }
+}
+@keyframes cooking-card-success {
+ 0%, 100% { box-shadow: 0 0 0 0 transparent; }
+ 35% { box-shadow: 0 0 0 5px var(--success-bg), 0 0 24px var(--success-bg); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .cooking-celebration { display: none; }
+ button:active:not(:disabled) { transform: none; }
+}
+
+/* Let state and theme changes settle gently into their new colors. */
+body, .sidebar, .topbar, .mobile-nav, .card, .hero, .cooking-history .history-row {
+ transition: background-color 450ms ease, color 350ms ease, border-color 350ms ease;
+}
+.plan-grid .day h3, .plan-grid .day .category {
+ transition: opacity 180ms ease, transform 180ms ease, background-color 350ms ease, color 350ms ease;
+}
+.plan-grid .day.is-suggesting h3, .plan-grid .day.is-suggesting .category {
+ opacity: .4; transform: translateY(-4px);
+}
+.plan-grid .day .suggestion-reveal {
+ animation: suggestion-arrive 240ms ease-out both;
+}
+@keyframes suggestion-arrive {
+ from { opacity: 0; transform: translateY(10px); filter: blur(2px); }
+ to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .plan-grid .day.is-suggesting h3, .plan-grid .day.is-suggesting .category { opacity: 1; transform: none; }
 }

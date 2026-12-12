@@ -1,3 +1,13 @@
+# 1.5.3
+
+- Kleinerer Abstand zwischen Datum und Gericht in der Historie.
+- Automatische Versionsanzeige in den Einstellungen.
+- Heutiger Gekocht!-Button rechtsbündig und mit dem Kochtopfsymbol aus dem Logo.
+- Sanftes Druck-Feedback für Buttons und weiche Übergänge der Hintergrundfarben.
+- Nach erfolgreichem Gekocht!-Speichern: federnder Kochtopf, zufälliges Konfetti und Hervorhebung der Karte.
+- Neuer Vorschlag: Gerichtname und Kategorie blenden gemeinsam ein; keine Symboldrehung und keine künstliche Wartezeit.
+- Reduzierte Bewegung wird für alle neuen Animationen berücksichtigt.
+
 # 1.5.2
 
 - Gäste & Mengen: alle Personen direkt unter „Am Tisch“ per Antippen aktivieren; aktive Personen verwenden die Farbe eingeplanter Gerichte.
