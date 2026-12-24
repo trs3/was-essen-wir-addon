@@ -202,3 +202,28 @@ test('people can be added from management even when no people exist',async()=>sc
  button(manage,'Person hinzufügen').props.onClick();
  assert.equal(elements(by(render(),'details')[0],e=>e.props?.className==='card guest-editor').length,1);
 }));
+
+test('moving people updates both lists and preserves the selection and amounts',async()=>scenario(async({render,calls,data})=>{
+ assert.equal(button(render(),'Alex nach oben').props.disabled,true);
+ assert.equal(button(render(),'Kim nach unten').props.disabled,true);
+ button(render(),'Kim nach oben').props.onClick();await flush();
+ assert.deepEqual(calls[0].body,{...data,people:[data.people[1],data.people[0]]});
+ const tableNames=()=>elements(render(),e=>e.props?.className==='guest-person').map(e=>e.props['aria-label']);
+ assert.deepEqual(tableNames(),['Kim','Alex']);
+ assert.equal(button(render(),'Kim nach oben').props.disabled,true);
+ button(render(),'Kim nach unten').props.onClick();await flush();
+ assert.deepEqual(tableNames(),['Alex','Kim']);
+}));
+
+test('alphabetical ordering survives editing a person',async()=>scenario(async({render,states})=>{
+ const names=()=>states[0].people.map(p=>p.name);
+ button(render(),'Z–A').props.onClick();await flush();
+ assert.deepEqual(names(),['Kim','Alex']);
+ button(render(),'Kim bearbeiten').props.onClick();
+ assert.equal(button(render(),'A–Z').props.disabled,true);
+ const editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
+ await by(editor,'form')[0].props.onSubmit({preventDefault(){}});
+ assert.deepEqual(names(),['Kim','Alex']);
+ button(render(),'A–Z').props.onClick();await flush();
+ assert.deepEqual(names(),['Alex','Kim']);
+}));

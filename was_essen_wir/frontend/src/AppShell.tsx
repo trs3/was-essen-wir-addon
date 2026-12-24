@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {Icon,type IconName} from './Icon';
 
-type Props={tab:string;onNavigate:(tab:string)=>void;guestsEnabled:boolean;onHome?:()=>void;children:ReactNode};
+type Props={tab:string;overdueCount:number;onNavigate:(tab:string)=>void;guestsEnabled:boolean;onHome?:()=>void;children:ReactNode};
 const destinations:{name:string;icon:IconName;mobile?:string}[]=[
  {name:'Wochenplan',icon:'calendar',mobile:'Plan'},
  {name:'Gerichte',icon:'dishes'},
@@ -11,9 +11,20 @@ const destinations:{name:string;icon:IconName;mobile?:string}[]=[
 export function Brand({onHome}:{onHome?:()=>void}){
  return <a className="brand" href="#" aria-label="Was essen wir? – Zur Startseite" onClick={event=>{event.preventDefault();onHome?.();}}><span className="brand-mark"><Icon name="pot" size={25}/></span><span>Was essen wir<span className="brand-punctuation">?</span></span></a>;
 }
-export function AppShell({tab,onNavigate,guestsEnabled,onHome,children}:Props){
+export function AppShell({tab,overdueCount,onNavigate,guestsEnabled,onHome,children}:Props){
  const links=guestsEnabled?[...destinations,{name:'Gäste & Mengen',icon:'users' as const,mobile:'Gäste'}]:destinations;
- const link=(item:typeof destinations[number])=><button type="button" className={'nav-item'+(tab===item.name?' active':'')} aria-current={tab===item.name?'page':undefined} aria-label={item.name} key={item.name} onClick={()=>onNavigate(item.name)}><Icon name={item.icon}/><span className="nav-label">{item.name}</span><span className="mobile-nav-label">{item.mobile??item.name}</span></button>;
+ const link=(item:typeof destinations[number])=>{
+  const count=item.name==='Historie'?overdueCount:0;
+  const label=count>0?`Historie, ${count} ${count===1?'offener Tag':'offene Tage'}`:item.name;
+  return <button type="button" className={'nav-item'+(tab===item.name?' active':'')} aria-current={tab===item.name?'page':undefined} aria-label={label} key={item.name} onClick={()=>onNavigate(item.name)}>
+   <Icon name={item.icon}/>
+   <span className="nav-caption">
+    <span className="nav-label">{item.name}</span>
+    <span className="mobile-nav-label">{item.mobile??item.name}</span>
+    {count>0 && <span className="nav-count">{count}</span>}
+   </span>
+  </button>;
+ };
  return <div className="app-shell">
   <a className="skip-link" href="#main-content">Zum Inhalt</a>
   <aside className="sidebar">

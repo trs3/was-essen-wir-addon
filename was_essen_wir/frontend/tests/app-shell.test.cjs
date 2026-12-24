@@ -59,3 +59,13 @@ test('brand links can also reset the selected date range through the home handle
  for(const brand of elements(tree,item=>item.type===Brand))brand.props.onHome();
  assert.equal(count,2);
 });
+
+test('only Historie shows the count in both menus and hides zero',()=>{
+ for(const overdueCount of [0,1,12]){
+  const tree=AppShell({...props,overdueCount,tab:'Historie'});
+  const badges=elements(tree,item=>item.props?.className==='nav-count');
+  assert.deepEqual(badges.map(item=>item.props.children),overdueCount?[overdueCount,overdueCount]:[]);
+  const active=elements(tree,item=>item.props?.['aria-current']==='page');
+  for(const button of active)assert.equal(elements(button,item=>item.props?.className==='nav-count').length,overdueCount?1:0);
+ }
+});

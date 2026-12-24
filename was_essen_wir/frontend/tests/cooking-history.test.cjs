@@ -151,3 +151,11 @@ test('nothing cooked is neutral and preserves the original proposal without offe
   assert.match(today, />Ändern<\/button>/);
   assert.doesNotMatch(today, /Als gekocht speichern/);
 });
+
+test('counts outstanding firm plans even outside the visible week, excluding days with any cooking event',()=>{
+  const {countOverduePlans} = require('../src/planState.ts');
+  const plans = ['fixed','suggested','empty','confirmed','fixed','confirmed','fixed'].map((status,index) =>
+    ({day: '2026-11-' + String([1,8,9,10,12,13,14][index]).padStart(2,'0'), status, dish_id: 1}));
+  assert.equal(countOverduePlans(props.today, plans, [{day:'2026-11-10',dish_id:2}]), 2);
+  assert.equal(countOverduePlans(props.today, plans, plans), 0);
+});

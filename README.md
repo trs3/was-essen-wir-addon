@@ -24,6 +24,11 @@ Der Essensplan öffnet ein eigenes Browserfenster und verwendet seinen eigenen H
 
 Weitere Informationen zu Port, HTTPS, Sicherungen und Fehlerdiagnose: [App-Dokumentation](was_essen_wir/DOCS.md).
 
+## Version 1.5.4
+
+- Die Navigation zeigt bei „Historie“ die Anzahl vergangener eingeplanter Tage ohne Rückmeldung. „Nichts gekocht“ zählt als Rückmeldung.
+- Unter „Gäste & Mengen → Personen verwalten“ lassen sich Namen alphabetisch oder per Pfeiltasten sortieren. Die Reihenfolge gilt auch für „Am Tisch“ und bleibt beim Bearbeiten erhalten.
+
 ## Version 1.5.3
 
 Die Historie hat einen kompakteren Datumsabstand. Der heutige Gekocht!-Button steht rechts und verwendet das Logo-Kochtopfsymbol. Buttons und Kartenfarben reagieren mit sanften Übergängen. Erfolgreiches Kochen erhält eine Kochtopf- und Konfetti-Animation; neue Vorschläge blenden Gerichtname und Kategorie gemeinsam ein, ohne Symboldrehung oder künstliche Wartezeit. Reduzierte Bewegung wird berücksichtigt. In den Einstellungen steht automatisch die Paketversion.

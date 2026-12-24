@@ -420,6 +420,8 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 .workspace-label { display: block; padding: 0 15px; margin-bottom: 15px; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); }
 .sidebar .desktop-nav { position: static; inset: auto; transform: none; display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .nav-item, .sidebar .nav-item { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; margin: 0; border: 0; border-radius: 15px; background: transparent; color: var(--muted); font-size: 15px; font-weight: 500; text-align: left; }
+.nav-item .nav-caption { display: flex; align-items: center; flex: 1; gap: 4px; font-size: inherit; line-height: inherit; }
+.nav-item .nav-count { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-radius: 12px; min-width: 25px; padding: 3px 7px; text-align: center; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
 .nav-item .nav-label, .nav-item .mobile-nav-label { font-size: inherit; line-height: 1.5; }
 .nav-item.active, .sidebar .nav-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .mobile-nav-label { display: none; }
@@ -553,7 +555,15 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
 .guest-management > summary { min-height: 48px; line-height: 48px; margin: 0; padding-right: 200px; }
 .guest-manage-toolbar { position: absolute; top: 24px; right: 24px; display: flex; justify-content: flex-end; }
 .guest-management > .guest-editor { margin: 16px 0; }
+.guest-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.guest-sort strong { margin-right: auto; }
 .guest-manage { margin-top: 16px; }
+.guest-manage > div > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 440px) {
+  .guest-manage > div { flex-wrap: wrap; justify-content: flex-end; }
+  .guest-manage > div > span { flex-basis: 100%; }
+  .guest-manage > div > button:nth-last-child(3) { margin-right: auto; }
+}
 .guest-manage > div { padding: 12px 0; }
 .guest-manage > div:last-child { padding-bottom: 0; }
 .guest-ingredient > button, .guest-override > button { border-radius: 50%; padding: 10px; }
@@ -609,6 +619,8 @@ summary { min-height: 44px; font-size: 14px; font-weight: 500; }
   .mobile-nav { position: fixed; display: flex; bottom: 0; left: 0; right: 0; top: auto; transform: none; z-index: 20; gap: 0; padding: 8px 5px max(10px,env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--surface); box-shadow: none; }
   .mobile-nav .nav-item { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 5px; max-width: none; width: 0; min-width: 0; min-height: 56px; padding: 7px 2px; border: 0; border-radius: 13px; font-size: 10px; line-height: 1.4; text-align: center; color: var(--muted); }
   .mobile-nav .nav-item.active { color: var(--accent-text); background: var(--accent-soft); }
+  .mobile-nav .nav-caption { flex: none; gap: 2px; }
+  .mobile-nav .nav-count { min-width: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   .mobile-nav .nav-item .nav-label { display: none; }
   .mobile-nav .mobile-nav-label { display: block; font-size: inherit; }
   .mobile-nav .nav-item svg { width: 22px; height: 22px; }

@@ -1,3 +1,8 @@
+# 1.5.4
+
+- Die Navigation zeigt bei „Historie“ die Anzahl vergangener eingeplanter Tage ohne Rückmeldung. „Nichts gekocht“ zählt als Rückmeldung.
+- Unter „Gäste & Mengen → Personen verwalten“ lassen sich Namen alphabetisch oder per Pfeiltasten sortieren. Die Reihenfolge gilt auch für „Am Tisch“ und bleibt beim Bearbeiten erhalten.
+
 # 1.5.3
 
 - Kleinerer Abstand zwischen Datum und Gericht in der Historie.
