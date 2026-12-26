@@ -1,3 +1,9 @@
+# 1.6.0
+
+- Unter „Gäste & Mengen → Personen verwalten“ könnt ihr Namen, Portionsfaktoren und individuelle Mengen direkt in einer Tabelle oder auf dem Handy in Karten ändern.
+- Wechselt zwischen Gerichten und speichert alle Änderungen gemeinsam. Mit ↺ setzt ihr eine feste Menge auf den berechneten Wert zurück.
+- Zieht die Personen am Griff in die gewünschte Reihenfolge oder nutzt dort die Pfeiltasten. Die Reihenfolge gilt auch für „Am Tisch“.
+
 # 1.5.4
 
 - Die Navigation zeigt bei „Historie“ die Anzahl vergangener eingeplanter Tage ohne Rückmeldung. „Nichts gekocht“ zählt als Rückmeldung.

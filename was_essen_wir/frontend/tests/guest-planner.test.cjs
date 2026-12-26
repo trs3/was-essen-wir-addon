@@ -9,6 +9,7 @@ require.extensions['.tsx']=(module,filename)=>{
  module._compile(outputText,filename);
 };
 require.extensions['.ts']=require.extensions['.tsx'];
+const {GuestPeople}=require('../src/GuestPeople.tsx');
 const {GuestPlanner}=require('../src/GuestPlanner.tsx');
 function elements(tree,predicate){
  if(!tree||typeof tree!=='object')return [];
@@ -26,7 +27,9 @@ async function scenario(check){
  React.useEffect=()=>{};
  const calls=[];
  const props={revision:1,onSaved:async()=>{},request:async(path,method,body)=>{calls.push({path,method,body});return {...body,revision:body.revision+1};}};
- const render=()=>{index=0;return GuestPlanner(props);};
+ const render=()=>{index=0;const tree=GuestPlanner(props);
+ const children=tree.props.children;
+ return {...tree,props:{...tree.props,children:children.map(child=>child?.type===GuestPeople?GuestPeople(child.props):child)}};};
  try{await check({render,calls,states,data});}
  finally{React.useState=originalState;React.useEffect=originalEffect;}
 }
@@ -54,18 +57,22 @@ test('tapping adds and removes guests with the same calculated quantities',async
  assert.match(renderToStaticMarkup(render()),/2 Stück/);
 }));
 
-test('person form saves the chosen factor and preserves the editing revision',async()=>scenario(async({render,calls,states})=>{
+const manage=tree=>by(tree,'details')[0];
+const field=(tree,label)=>by(manage(tree),'input').find(input=>input.props['aria-label']===label);
+const change=(input,value)=>input.props.onChange({target:{value:String(value),valueAsNumber:Number(value)}});
+const savePeople=tree=>by(manage(tree),'form')[0].props.onSubmit({preventDefault(){}});
+
+test('adding a person preserves the factor and blocks stale edits',async()=>scenario(async({render,calls,states})=>{
  button(render(),'Person hinzufügen').props.onClick();
- let tree=render(),editor=elements(tree,e=>e.props?.className==='card guest-editor')[0];
- by(editor,'input')[0].props.onChange({target:{value:'Sam'}});
- editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
- by(editor,'input')[1].props.onChange({target:{valueAsNumber:0.5}});
- states[0]={...states[0],revision:5}; // Another device changed the dataset while editing.
- editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
- await by(editor,'form')[0].props.onSubmit({preventDefault(){}});
- assert.equal(calls[0].body.people.at(-1).name,'Sam');
- assert.equal(calls[0].body.people.at(-1).factor,0.5);
- assert.equal(calls[0].body.revision,4);
+ change(field(render(),'Name · Neue Person'),'Sam');
+ change(field(render(),'Portionsfaktor · Sam'),0.5);
+ states[0]={...states[0],revision:5};
+ await savePeople(render());
+ assert.equal(calls.length,0);
+ assert.equal(button(render(),'Änderungen speichern').props.disabled,true);
+ assert.equal(field(render(),'Portionsfaktor · Sam').props.value,0.5);
+ button(render(),'Verwerfen').props.onClick();
+ assert.equal(field(render(),'Name · Sam'),undefined);
 }));
 
 test('meal form accepts ingredient quantities, suggests rounding by unit and allows overriding it',async()=>scenario(async({render,calls})=>{
@@ -113,41 +120,31 @@ test('editing keeps existing custom units selectable alongside the standard unit
  assert.deepEqual(by(select,'option').map(option=>option.props.value),['Packung','Stück','g','kg','ml','l']);
 }));
 
-const {GuestOverrides}=require('../src/GuestOverrides.tsx');
-test('individual amounts can target eggs, accept zero, prevent duplicates and return to the factor',()=>{
- let person={id:'child',name:'Kim',factor:0.5};
- const meals=[{id:'breakfast',name:'Frühstück',ingredients:[{id:'rolls',name:'Brötchen',amount:2,unit:'Stück',whole:true},{id:'eggs',name:'Eier',amount:1,unit:'Stück',whole:true}]}];
- const render=()=>GuestOverrides({person,meals,onChange:next=>person=next});
- button(render(),'＋ Individuelle Menge').props.onClick();
- assert.equal(person.overrides[0].ingredient_id,'rolls');
- const choice=by(render(),'select')[0];
- choice.props.onChange({target:{value:JSON.stringify(['breakfast','eggs'])}});
- assert.deepEqual(person.overrides,[{meal_id:'breakfast',ingredient_id:'eggs',amount:1}]);
- assert.match(renderToStaticMarkup(render()),/Feste Menge \(Stück\)/);
- by(render(),'input')[0].props.onChange({target:{valueAsNumber:0}});
- assert.equal(person.overrides[0].amount,0);
- button(render(),'＋ Individuelle Menge').props.onClick();
- assert.equal(person.overrides.length,2);
- assert.equal(button(render(),'＋ Individuelle Menge').props.disabled,true);
- assert.deepEqual(by(by(render(),'select')[0],'option').map(option=>option.props.value),[JSON.stringify(['breakfast','eggs'])]);
- button(render(),'Individuelle Menge 1 entfernen').props.onClick();
- assert.equal(person.overrides.length,1);
- button(render(),'Individuelle Menge 1 entfernen').props.onClick();
- assert.deepEqual(person.overrides,[]);
- assert.equal(person.factor,0.5);
-});
-
-test('person form saves ingredient exceptions with its factor and updates the totals',async()=>scenario(async({render,calls,states})=>{
- button(render(),'Kim bearbeiten').props.onClick();
- let editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
- let component=elements(editor,e=>e.type===GuestOverrides)[0];
- component.props.onChange({...component.props.person,overrides:[{meal_id:'breakfast',ingredient_id:'rolls',amount:0}]});
- editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
- await by(editor,'form')[0].props.onSubmit({preventDefault(){}});
- const kim=calls[0].body.people.find(person=>person.id==='b');
- assert.equal(kim.factor,0.75);
- assert.deepEqual(kim.overrides,[{meal_id:'breakfast',ingredient_id:'rolls',amount:0}]);
- states[0]={...states[0],selected:['b']};
+test('batch edits across meals keep zero, reset exceptions and update totals',async()=>scenario(async({render,calls,states})=>{
+ states[0].meals.push({id:'supper',name:'Abendessen',ingredients:[{id:'rolls',name:'Brötchen',unit:'Stück',amount:3,whole:true}]});
+ const select=id=>change(by(manage(render()),'select')[0],id);
+ const rolls=name=>field(render(),'Brötchen (Stück) · '+name);
+ assert.equal(rolls('Kim').props.value,1.5);
+ change(rolls('Alex'),0);
+ button(render(),'Brötchen (Stück) · Kim erhöhen').props.onClick();
+ assert.equal(rolls('Kim').props.value,2.5);
+ change(field(render(),'Portionsfaktor · Kim'),0.5);
+ assert.equal(rolls('Kim').props.value,2.5);
+ button(render(),'Brötchen (Stück) · Kim zurücksetzen').props.onClick();
+ assert.equal(rolls('Kim').props.value,1);
+ select('supper');
+ assert.equal(rolls('Alex').props.value,4.5);
+ change(rolls('Alex'),3);
+ change(rolls('Kim'),2);
+ select('breakfast');
+ assert.equal(rolls('Alex').props.value,0);
+ assert.equal(calls.length,0);
+ await savePeople(render());
+ assert.equal(calls.length,1);
+ const [alex,kim]=calls[0].body.people;
+ assert.deepEqual(alex.overrides,[{meal_id:'breakfast',ingredient_id:'rolls',amount:0},{meal_id:'supper',ingredient_id:'rolls',amount:3}]);
+ assert.deepEqual(kim.overrides,[{meal_id:'supper',ingredient_id:'rolls',amount:2}]);
+ assert.equal(kim.factor,0.5);
  assert.match(renderToStaticMarkup(render()),/0 Stück/);
 }));
 
@@ -193,37 +190,39 @@ test('deleting from the editor confirms, cleans individual amounts and keeps the
  }finally{global.confirm=original;}
 }));
 
-test('people can be added from management even when no people exist',async()=>scenario(async({render,states})=>{
- states[0]={...states[0],people:[],selected:[]};
- const tree=render();
- const manage=by(tree,'details').find(entry=>renderToStaticMarkup(entry).includes('Personen verwalten'));
- assert.ok(button(manage,'Person hinzufügen'));
- assert.equal(button(elements(tree,e=>e.props?.['aria-label']==='Anwesende Personen')[0],'Person hinzufügen'),undefined);
- button(manage,'Person hinzufügen').props.onClick();
- assert.equal(elements(by(render(),'details')[0],e=>e.props?.className==='card guest-editor').length,1);
+test('people can be added before the first meal',async()=>scenario(async({render,states,calls})=>{
+ states[0]={...states[0],people:[],selected:[],meals:[]};
+ button(manage(render()),'Person hinzufügen').props.onClick();
+ change(field(render(),'Name · Neue Person'),' Sam ');
+ change(field(render(),'Portionsfaktor ·  Sam '),0.5);
+ await savePeople(render());
+ assert.equal(calls[0].body.people[0].name,'Sam');
+ assert.equal(calls[0].body.people[0].factor,0.5);
 }));
 
-test('moving people updates both lists and preserves the selection and amounts',async()=>scenario(async({render,calls,data})=>{
- assert.equal(button(render(),'Alex nach oben').props.disabled,true);
- assert.equal(button(render(),'Kim nach unten').props.disabled,true);
- button(render(),'Kim nach oben').props.onClick();await flush();
+test('keyboard reordering changes both lists on save and preserves selection',async()=>scenario(async({render,calls,data})=>{
+ const move=key=>button(render(),'Kim verschieben').props.onKeyDown({key,preventDefault(){}});
+ move('ArrowDown');
+ assert.equal(button(render(),'Verwerfen'),undefined);
+ move('ArrowUp');
+ assert.equal(calls.length,0);
+ await savePeople(render());
  assert.deepEqual(calls[0].body,{...data,people:[data.people[1],data.people[0]]});
- const tableNames=()=>elements(render(),e=>e.props?.className==='guest-person').map(e=>e.props['aria-label']);
- assert.deepEqual(tableNames(),['Kim','Alex']);
- assert.equal(button(render(),'Kim nach oben').props.disabled,true);
- button(render(),'Kim nach unten').props.onClick();await flush();
- assert.deepEqual(tableNames(),['Alex','Kim']);
+ assert.deepEqual(elements(render(),e=>e.props?.className==='guest-person').map(e=>e.props['aria-label']),['Kim','Alex']);
 }));
 
-test('alphabetical ordering survives editing a person',async()=>scenario(async({render,states})=>{
- const names=()=>states[0].people.map(p=>p.name);
- button(render(),'Z–A').props.onClick();await flush();
- assert.deepEqual(names(),['Kim','Alex']);
- button(render(),'Kim bearbeiten').props.onClick();
- assert.equal(button(render(),'A–Z').props.disabled,true);
- const editor=elements(render(),e=>e.props?.className==='card guest-editor')[0];
- await by(editor,'form')[0].props.onSubmit({preventDefault(){}});
- assert.deepEqual(names(),['Kim','Alex']);
- button(render(),'A–Z').props.onClick();await flush();
- assert.deepEqual(names(),['Alex','Kim']);
+test('sorting and removing are reversible until save',async()=>scenario(async({render,calls})=>{
+ const original=global.confirm;
+ try{
+ global.confirm=()=>true;
+ button(render(),'Alex löschen').props.onClick();
+ button(render(),'Verwerfen').props.onClick();
+ button(render(),'Z–A').props.onClick();
+ change(field(render(),'Name · Kim'),'Sam');
+ await savePeople(render());
+ assert.deepEqual(calls[0].body.people.map(p=>p.name),['Sam','Alex']);
+ button(render(),'Alex löschen').props.onClick();
+ await savePeople(render());
+ assert.deepEqual(calls[1].body.selected,[]);
+ }finally{global.confirm=original;}
 }));
